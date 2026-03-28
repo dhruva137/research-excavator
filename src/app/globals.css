@@ -1,26 +1,273 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #F7F4EE;          /* warm ivory */
+  --bg2: #F0EDE5;         /* slightly darker for panels */
+  --ink: #1C1A16;         /* near-black for text */
+  --ink-muted: #7A7368;   /* muted body text */
+  --ink-faint: #C8C3B8;   /* borders, dividers */
+  --amber: #B87333;       /* copper/sienna accent */
+  --amber-pale: #F2E8D9;  /* amber backgrounds */
+  --red: #C0392B;
+  --green: #2D7A4F;
+  --blue: #2B5EA7;
+  --mono: 'DM Mono', monospace;
+  --serif: 'Playfair Display', serif;
+  --sans: 'DM Sans', sans-serif;
+  --radius: 2px;          /* almost sharp corners, not rounded */
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-background: var(--bg);
+  --color-foreground: var(--ink);
+  --font-sans: var(--sans);
+  --font-mono: var(--mono);
+  --font-serif: var(--serif);
+  
+  --color-bg: var(--bg);
+  --color-bg2: var(--bg2);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-faint: var(--ink-faint);
+  --color-amber: var(--amber);
+  --color-amber-pale: var(--amber-pale);
+  --color-red: var(--red);
+  --color-green: var(--green);
+  --color-blue: var(--blue);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg);
+  color: var(--ink);
+  /* Fallback before fonts load */
+  font-family: var(--sans);
 }
+
+/* Animations specified in phase 1 */
+@keyframes slideUpFade {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-slide-up-fade {
+  animation: slideUpFade 0.4s ease-out forwards;
+}
+
+@keyframes stampScale {
+  from {
+    opacity: 0;
+    transform: scale(1.2) rotate(-1deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(-1deg);
+  }
+}
+
+.animate-stamp {
+  animation: stampScale 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+@keyframes blinkCursor {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+.animate-blink {
+  animation: blinkCursor 1s step-end infinite;
+}
+
+/* Base tailwind elements */
+@layer utilities {
+  .font-italic-serif {
+    font-family: var(--serif);
+    font-style: italic;
+  }
+  
+  .font-tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+  
+  .dashed-border {
+    border: 2px dashed var(--ink-faint);
+  }
+
+  /* Dot matrix background */
+  .bg-dot-matrix {
+    background-image: radial-gradient(var(--ink-faint) 1px, transparent 1px);
+    background-size: 16px 16px;
+  }
+}
+
+/* ── Citation Graph ───────────────────────── */
+.graph-section {
+  font-family: var(--sans);
+}
+
+.graph-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1.2rem;
+  background: transparent;
+  border: 1px dashed var(--ink-faint);
+  border-radius: var(--radius);
+  color: var(--ink);
+  font-family: var(--mono);
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: all 180ms ease;
+}
+.graph-toggle-btn:hover { 
+  background: var(--bg2);
+  border-color: var(--amber);
+}
+
+.graph-badge {
+  font-size: 0.7rem;
+  padding: 0.15rem 0.5rem;
+  background: var(--amber-pale);
+  border: 1px solid var(--amber);
+  border-radius: var(--radius);
+  color: var(--amber);
+}
+
+.graph-wrapper {
+  margin-top: 1rem;
+  border: 2px dashed var(--ink-faint);
+  padding: 1.25rem;
+  background: var(--bg);
+}
+
+.graph-heading {
+  font-size: 1.125rem;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+  color: var(--ink);
+}
+.graph-subheading {
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+  margin-bottom: 1rem;
+}
+
+.citation-graph { width: 100%; }
+
+.graph-stats {
+  display: flex;
+  gap: 1.5rem;
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+  margin-bottom: 0.75rem;
+}
+.graph-stats strong { color: var(--ink); }
+
+.graph-filters {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+.filter-pill {
+  padding: 0.3rem 0.75rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--ink-faint);
+  background: transparent;
+  font-size: 0.75rem;
+  cursor: pointer;
+  color: var(--ink-muted);
+  transition: all 180ms;
+}
+.filter-pill.active,
+.filter-pill:hover {
+  border-color: var(--amber);
+  color: var(--amber);
+  background: var(--amber-pale);
+}
+
+.graph-legend {
+  display: flex;
+  gap: 1rem;
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+  margin-bottom: 0.75rem;
+  flex-wrap: wrap;
+}
+.legend-item { display: flex; align-items: center; gap: 0.35rem; }
+.legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+.graph-canvas {
+  overflow: hidden;
+  border: 1px solid var(--ink-faint);
+  background: var(--bg2);
+}
+
+.graph-skeleton {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 200px;
+}
+.graph-pulse {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--amber);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { transform: scale(0.8); opacity: 0.5; }
+  50% { transform: scale(1.1); opacity: 1; }
+}
+
+.graph-error {
+  padding: 1rem;
+  color: var(--red);
+  font-size: 0.85rem;
+}
+
+/* Node detail panel */
+.node-detail {
+  position: relative;
+  margin-top: 0.75rem;
+  padding: 1rem;
+  border: 1px dashed var(--ink-faint);
+  background: var(--bg2);
+}
+.node-close {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.75rem;
+  font-size: 1.1rem;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+.node-badge {
+  display: inline-block;
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 0.1rem 0.5rem;
+  border-radius: var(--radius);
+  margin-bottom: 0.5rem;
+}
+.node-badge.type-seed { background: #4f98a333; color: #4f98a3; border: 1px solid #4f98a3; }
+.node-badge.type-reference { background: #5591c733; color: #5591c7; border: 1px solid #5591c7; }
+.node-badge.type-citation { background: #e8af3433; color: #e8af34; border: 1px solid #e8af34; }
+.node-title { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.25rem; max-width: 60ch; color: var(--ink); }
+.node-authors { font-size: 0.8rem; color: var(--ink-muted); margin-bottom: 0.5rem; }
+.node-chips { display: flex; gap: 0.75rem; font-size: 0.75rem; color: var(--ink-muted); margin-bottom: 0.75rem; }
+.node-link {
+  font-size: 0.8rem;
+  color: var(--amber);
+  text-decoration: none;
+}
+.node-link:hover { text-decoration: underline; }
