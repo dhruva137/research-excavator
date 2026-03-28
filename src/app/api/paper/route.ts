@@ -8,8 +8,12 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Missing arxivId" }, { status: 400 });
     }
 
+    // Check if it's a Semantic Scholar ID hash or an arXiv ID
+    const isS2Id = /^[0-9a-f]{40}$/i.test(arxivId);
+    const identifier = isS2Id ? arxivId : `arXiv:${arxivId}`;
+
     // Call Semantic Scholar API (Free no-auth API)
-    const apiUrl = `https://api.semanticscholar.org/graph/v1/paper/arXiv:${arxivId}?fields=title,abstract,year,authors,citationCount,fieldsOfStudy,venue,externalIds`;
+    const apiUrl = `https://api.semanticscholar.org/graph/v1/paper/${identifier}?fields=title,abstract,year,authors,citationCount,fieldsOfStudy,venue,externalIds`;
 
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 6000); // Wait bit longer for Semantic Scholar before failing

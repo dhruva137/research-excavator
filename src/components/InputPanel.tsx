@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { parseArxivId } from "@/lib/parseArxivId";
 
 const EXAMPLE_PILLS = [
@@ -15,11 +15,20 @@ interface InputPanelProps {
   addLog: (msg: string) => void;
   clearLogs: () => void;
   onError: (msg: string) => void;
+  forceAnalyzeUrl?: string;
 }
 
-export default function InputPanel({ onSuccess, addLog, clearLogs, onError }: InputPanelProps) {
+export default function InputPanel({ onSuccess, addLog, clearLogs, onError, forceAnalyzeUrl }: InputPanelProps) {
   const [url, setUrl] = useState("");
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (forceAnalyzeUrl) {
+      setUrl(forceAnalyzeUrl);
+      // Let React state update queue naturally before triggering, avoiding stale references
+      setTimeout(() => handleExcavate(forceAnalyzeUrl), 50);
+    }
+  }, [forceAnalyzeUrl]);
 
   const handleExcavate = async (inputUrl: string = url) => {
     if (!inputUrl) return;
@@ -96,7 +105,7 @@ export default function InputPanel({ onSuccess, addLog, clearLogs, onError }: In
   };
 
   return (
-    <div className="w-full max-w-3xl mx-auto dashed-border bg-[var(--color-bg2)] p-6 md:p-8 animate-slide-up-fade">
+    <div className="hero-form-card specimen-input w-full max-w-3xl mx-auto dashed-border bg-[var(--color-bg2)] p-6 md:p-8">
       <div className="flex flex-col space-y-4">
         <label className="font-mono text-[10px] uppercase text-ink tracking-widest">
           SPECIMEN URL
@@ -114,7 +123,7 @@ export default function InputPanel({ onSuccess, addLog, clearLogs, onError }: In
           <button
             onClick={() => handleExcavate()}
             disabled={loading}
-            className="bg-ink hover:bg-[var(--color-amber)] text-white font-mono uppercase text-sm px-8 py-3 transition-colors disabled:opacity-50 flex items-center justify-center min-w-[160px]"
+            className="excavate-btn bg-ink hover:bg-[var(--color-amber)] text-white font-mono uppercase text-sm px-8 py-3 transition-colors disabled:opacity-50 flex items-center justify-center min-w-[160px]"
           >
             {loading ? (
               <span className="flex items-center gap-2">
@@ -132,8 +141,7 @@ export default function InputPanel({ onSuccess, addLog, clearLogs, onError }: In
               key={pill.label}
               onClick={() => handlePillClick(pill.id)}
               disabled={loading}
-              className="text-xs font-mono text-ink-muted border border-ink-faint px-3 py-1 hover:border-[var(--color-amber)] transition-colors opacity-0 animate-[slideUpFade_0.4s_ease-out_forwards]"
-              style={{ animationDelay: `${0.1 * (i + 1)}s` }}
+              className="sample-chip text-xs font-mono text-ink-muted border border-ink-faint px-3 py-1 hover:border-[var(--color-amber)] transition-colors"
             >
               {pill.label}
             </button>

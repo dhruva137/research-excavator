@@ -14,8 +14,24 @@ export default function Home() {
   const [errorMsg, setErrorMsg] = useState("");
   const [result, setResult] = useState<{ paper: Paper; analysis: GapAnalysis } | null>(null);
   const [showGraph, setShowGraph] = useState(false);
+  const [forcedUrl, setForcedUrl] = useState<string | undefined>(undefined);
   
   const gapCardRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const els = document.querySelectorAll('.section-reveal')
+    const obs = new IntersectionObserver(
+      (entries) => entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('is-visible')
+          obs.unobserve(e.target)
+        }
+      }),
+      { threshold: 0.12 }
+    )
+    els.forEach(el => obs.observe(el))
+    return () => obs.disconnect()
+  }, [])
 
   const addLog = (msg: string) => {
     setLogs((prev) => [...prev, msg]);
@@ -30,6 +46,7 @@ export default function Home() {
     setLogs([]);
     setErrorMsg("");
     setShowGraph(false);
+    setForcedUrl(undefined);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -52,6 +69,7 @@ export default function Home() {
           addLog={addLog} 
           clearLogs={() => setLogs([])}
           onError={(msg) => setErrorMsg(msg)}
+          forceAnalyzeUrl={forcedUrl}
         />
         
         {/* Error message inline */}
@@ -90,7 +108,13 @@ export default function Home() {
                     <p className="graph-subheading">
                       Papers this work cites and papers that cite it — click any node to explore.
                     </p>
-                    <CitationGraph paperId={result.paper.paperId} />
+                    <CitationGraph 
+                      paperId={result.paper.paperId} 
+                      onAnalyzeRequest={(id, title) => {
+                        handleReset(); // clears page natively
+                        setForcedUrl(id); // auto-triggers parse
+                      }}
+                    />
                   </div>
                 )}
               </div>
@@ -99,6 +123,58 @@ export default function Home() {
         )}
       </div>
       
+      {/* ── Below-fold: About strip ─────────────────── */}
+      <section className="about-strip section-reveal" aria-label="About">
+        <div className="about-inner">
+          <div className="about-text">
+            <p className="about-eyebrow">What is this</p>
+            <h2 className="about-heading">Research → Implementation gap finder</h2>
+            <p className="about-body">
+              Academic papers prove ideas. Developers build products. The gap between them
+              is where most opportunities die quietly. Research Excavator reads any arXiv
+              paper, scores the distance between the proven result and usable open-source
+              tooling, then hands you a named repo, a falsifiable hook, and a 4-session
+              build plan.
+            </p>
+          </div>
+          <div className="about-stats">
+            <div className="stat-block">
+              <span className="stat-num">88</span>
+              <span className="stat-label">avg gap score</span>
+            </div>
+            <div className="stat-block">
+              <span className="stat-num">4</span>
+              <span className="stat-label">build sessions</span>
+            </div>
+            <div className="stat-block">
+              <span className="stat-num">0</span>
+              <span className="stat-label">API keys needed</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Upcoming features ────────────────────────── */}
+      <section className="features-strip section-reveal" aria-label="Coming next">
+        <p className="features-eyebrow">On the excavation roadmap</p>
+        <div className="features-grid">
+          {[
+            { label: 'Citation Graph', desc: 'See how papers cluster. Find isolated nodes = hidden opportunities.', status: 'building' },
+            { label: 'Gap Critic', desc: 'Adversarial second-pass that kills overclaimed gaps before you see them.', status: 'planned' },
+            { label: 'Excavate from node', desc: 'Click any paper in the graph → run a full excavation on it instantly.', status: 'building' },
+            { label: 'Field Report export', desc: 'Download the gap report as markdown, ready to paste into a README.', status: 'planned' },
+          ].map(({ label, desc, status }) => (
+            <div key={label} className="feature-card">
+              <div className="feature-header">
+                <span className="feature-name">{label}</span>
+                <span className={`feature-status status-${status}`}>{status}</span>
+              </div>
+              <p className="feature-desc">{desc}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
       <footer className="w-full max-w-5xl mx-auto mt-24 text-center font-mono text-xs text-ink-muted pb-8 space-y-4">
         <div className="opacity-50 select-none text-[10px]">
           Research Excavator · Built with Groq + Semantic Scholar · Open source
