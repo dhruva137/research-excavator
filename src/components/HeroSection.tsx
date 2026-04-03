@@ -1,40 +1,46 @@
+import NetworkBackground from "./NetworkBackground";
+
 export default function HeroSection() {
   return (
-    <section className="relative mb-12 w-full max-w-3xl mx-auto">
-      {/* Decorative crosshatch SVG top-right */}
-      <div 
-        className="hero-deco absolute -top-4 -right-4 w-32 h-32 opacity-20 pointer-events-none"
-        style={{
-          backgroundImage: "linear-gradient(45deg, var(--color-ink-faint) 25%, transparent 25%, transparent 75%, var(--color-ink-faint) 75%, var(--color-ink-faint)), linear-gradient(45deg, var(--color-ink-faint) 25%, transparent 25%, transparent 75%, var(--color-ink-faint) 75%, var(--color-ink-faint))",
-          backgroundSize: "20px 20px",
-          backgroundPosition: "0 0, 10px 10px"
-        }}
-        aria-hidden="true"
-      />
+    <>
+      {/* Dynamic Background */}
+      <div className="absolute inset-0 z-0">
+        <NetworkBackground />
+      </div>
 
-      <div className="flex flex-col space-y-4 relative z-10">
-        <span className="hero-label font-mono text-[10px] md:text-xs uppercase tracking-widest text-ink">
-          Research Excavator · Field Edition
-        </span>
-
-        <h1 className="hero-heading font-serif italic text-4xl md:text-[clamp(52px,8vw,96px)] leading-[1.1] text-ink tracking-tight">
-          <span className="hero-word">Paste </span>
-          <span className="hero-word">a </span>
-          <span className="hero-word">paper.</span>
+      <div className="relative z-10 w-full flex flex-col items-center">
+        {/* Brand */}
+        <div className="hero-label mb-8 flex flex-col items-center gap-3">
+          <div className="flex items-center gap-3">
+            <span className="font-mono text-xs uppercase tracking-[0.4em] text-ink-muted font-light">
+              EXCAVATOR
+            </span>
+            <span className="bg-[var(--color-amber)] text-black text-[7px] font-black font-mono px-2 py-0.5 rounded-sm uppercase tracking-wider">
+              V6 BETA
+            </span>
+          </div>
+        </div>
+        
+        <h1 className="hero-heading font-serif italic text-5xl md:text-[clamp(60px,9vw,110px)] leading-[1.05] text-ink tracking-tight mb-6 max-w-5xl px-4">
+          <span className="hero-word">Turn </span>
+          <span className="hero-word">Research </span>
+          <span className="hero-word">Into</span>
           <br />
-          <span className="hero-word">Unearth </span>
-          <span className="hero-word">the </span>
-          <span className="hero-word hero-word--gold">Gap.</span>
+          <span className="hero-word hero-word--gold">Products.</span>
         </h1>
 
-        <p className="font-sans text-ink-muted text-lg md:text-xl max-w-2xl mt-4 hero-subtitle">
-          Drop any arXiv link. We score the implementation gap, name the repo, and write the build plan.
+        <p className="font-sans text-ink-muted text-base md:text-lg max-w-xl mt-4 hero-subtitle leading-relaxed text-center px-6">
+          AI-powered intelligence that reads research papers, identifies what hasn't been built yet, and gives you the build plan.
         </p>
-      </div>
 
-      <div className="hero-dashes hidden md:block w-32 font-mono text-ink-muted mt-8 opacity-50 select-none">
-        — — — — — —
+        <div className="hero-dashes mt-6 flex items-center gap-4 text-[10px] font-mono text-ink-muted uppercase tracking-wider opacity-40">
+          <span>Semantic Scholar</span>
+          <span className="text-[var(--color-amber)]">×</span>
+          <span>OpenRouter</span>
+          <span className="text-[var(--color-amber)]">×</span>
+          <span>GitHub</span>
+        </div>
       </div>
-    </section>
+    </>
   );
 }

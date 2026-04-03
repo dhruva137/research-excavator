@@ -63,10 +63,10 @@ function AnimatedScoreItem({ label, value, delay }: ScoreProps) {
 export default function ScoreGrid({ scores }: { scores: { proofStrength: number; practicalValue: number; toolingQuality: number; confidence: number } }) {
   return (
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-      <AnimatedScoreItem label="Proof Strength" value={scores.proofStrength} delay={100} />
-      <AnimatedScoreItem label="Practical Value" value={scores.practicalValue} delay={300} />
-      <AnimatedScoreItem label="Existing Tooling" value={scores.toolingQuality} delay={500} />
-      <AnimatedScoreItem label="Confidence" value={scores.confidence} delay={700} />
+      <AnimatedScoreItem label="Proof Strength" value={scores?.proofStrength || 0} delay={100} />
+      <AnimatedScoreItem label="Practical Value" value={scores?.practicalValue || 0} delay={300} />
+      <AnimatedScoreItem label="Existing Tooling" value={scores?.toolingQuality || 0} delay={500} />
+      <AnimatedScoreItem label="Confidence" value={scores?.confidence || 0} delay={700} />
     </div>
   );
 }

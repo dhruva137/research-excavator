@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { parseArxivId } from "@/lib/parseArxivId";
+import { resolvePaperId } from "@/lib/resolvePaperId";
 
 const EXAMPLE_PILLS = [
   { label: "GaLore", id: "2205.14135" },
@@ -11,14 +11,15 @@ const EXAMPLE_PILLS = [
 ];
 
 interface InputPanelProps {
-  onSuccess: (paper: any, analysis: any) => void;
+  onPaperDetected: (paper: any, mode: 'fast' | 'deep') => void;
   addLog: (msg: string) => void;
   clearLogs: () => void;
   onError: (msg: string) => void;
   forceAnalyzeUrl?: string;
+  isStreaming?: boolean;
 }
 
-export default function InputPanel({ onSuccess, addLog, clearLogs, onError, forceAnalyzeUrl }: InputPanelProps) {
+export default function InputPanel({ onPaperDetected, addLog, clearLogs, onError, forceAnalyzeUrl, isStreaming }: InputPanelProps) {
   const [url, setUrl] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -26,34 +27,34 @@ export default function InputPanel({ onSuccess, addLog, clearLogs, onError, forc
     if (forceAnalyzeUrl) {
       setUrl(forceAnalyzeUrl);
       // Let React state update queue naturally before triggering, avoiding stale references
-      setTimeout(() => handleExcavate(forceAnalyzeUrl), 50);
+      setTimeout(() => handleExcavate('fast', forceAnalyzeUrl), 50);
     }
   }, [forceAnalyzeUrl]);
 
-  const handleExcavate = async (inputUrl: string = url) => {
+  const handleExcavate = async (selectedMode: 'fast' | 'deep' = 'fast', inputUrl: string = url) => {
     if (!inputUrl) return;
     
     setLoading(true);
     clearLogs();
     onError("");
 
-    const arxivId = parseArxivId(inputUrl);
+    const paperId = resolvePaperId(inputUrl);
     
-    if (!arxivId) {
-      onError("Couldn't find an arXiv ID in that URL");
+    if (!paperId) {
+      onError("Couldn't resolve a valid Paper ID (arXiv, DOI, or S2ID)");
       setLoading(false);
       return;
     }
 
-    addLog(`Detected arXiv ID: ${arxivId}`);
-    addLog("Contacting Semantic Scholar...");
+    addLog(`Target identified: ${paperId}`);
+    addLog(`Mode: ${selectedMode === 'fast' ? 'RAPID-SCAN' : 'DEEP-EXCAVATE (BETA)'}`);
+    addLog("Consulting global research index...");
 
     try {
-      // 1. Fetch paper metadata
       const paperRes = await fetch("/api/paper", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ arxivId }),
+        body: JSON.stringify({ paperId }),
       });
 
       const paperData = await paperRes.json();
@@ -64,34 +65,11 @@ export default function InputPanel({ onSuccess, addLog, clearLogs, onError, forc
 
       const paper = paperData.paper;
       addLog(`Specimen found: ${paper.title.length > 55 ? paper.title.substring(0, 55) + "..." : paper.title}`);
-      addLog(`${paper.citationCount || 0} citations · ${paper.year} · ${paper.fieldsOfStudy?.[0] || 'Unknown field'}`);
-      addLog(`Abstract length: ${(paper.abstract || "").length} chars`);
-      addLog("Passing to gap analysis engine (Llama 3.3 70B)...");
+      addLog(`${paper.citationCount || 0} citations · ${paper.year}`);
+      addLog(`Initializing ${selectedMode === 'fast' ? '5' : '11'}-agent pipeline...`);
 
-      // 2. Fetch gap analysis
-      addLog("Analyzing implementation gap...");
-      const analyzeRes = await fetch("/api/analyze", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ paper }),
-      });
-
-      const analyzeData = await analyzeRes.json();
-
-      if (!analyzeRes.ok) {
-        throw new Error(analyzeData.error || "Failed to generate gap analysis");
-      }
-
-      const analysis = analyzeData.analysis;
-      addLog(`Gap score: ${analysis.gapScore} · Domain: ${analysis.domain}`);
-      addLog("Field report ready.");
-
-      // Delay slightly for effect before showing card
-      setTimeout(() => {
-        onSuccess(paper, analysis);
-        setLoading(false);
-      }, 800);
-
+      onPaperDetected(paper, selectedMode);
+      setLoading(false);
     } catch (err: any) {
       onError(err.message || "An unknown error occurred");
       setLoading(false);
@@ -101,38 +79,67 @@ export default function InputPanel({ onSuccess, addLog, clearLogs, onError, forc
   const handlePillClick = (id: string) => {
     const freshUrl = `arxiv.org/abs/${id}`;
     setUrl(freshUrl);
-    handleExcavate(freshUrl);
+    handleExcavate('fast', freshUrl);
   };
 
   return (
     <div className="hero-form-card specimen-input w-full max-w-3xl mx-auto dashed-border bg-[var(--color-bg2)] p-6 md:p-8">
       <div className="flex flex-col space-y-4">
-        <label className="font-mono text-[10px] uppercase text-ink tracking-widest">
-          SPECIMEN URL
+        <label className="font-mono text-[10px] uppercase text-ink tracking-widest flex justify-between">
+          <span>SPECIMEN URL</span>
+          <span className="text-[var(--color-amber)] opacity-70">V6 BETA</span>
         </label>
         
-        <div className="flex flex-col md:flex-row gap-4">
+        <div className="flex flex-col gap-4">
           <input
             type="text"
             value={url}
             onChange={(e) => setUrl(e.target.value)}
-            disabled={loading}
-            placeholder="arxiv.org/abs/2312.00752"
-            className="flex-1 bg-transparent border-b border-ink-faint py-2 font-mono text-sm text-ink outline-none focus:border-[var(--color-amber)] transition-colors disabled:opacity-50"
+            disabled={loading || isStreaming}
+            placeholder="arXiv URL, DOI, or Semantic Scholar Link"
+            className="w-full bg-transparent border-b border-ink-faint py-3 font-mono text-sm text-ink outline-none focus:border-[var(--color-amber)] transition-colors disabled:opacity-50"
           />
-          <button
-            onClick={() => handleExcavate()}
-            disabled={loading}
-            className="excavate-btn bg-ink hover:bg-[var(--color-amber)] text-white font-mono uppercase text-sm px-8 py-3 transition-colors disabled:opacity-50 flex items-center justify-center min-w-[160px]"
-          >
-            {loading ? (
-              <span className="flex items-center gap-2">
-                EXCAVATING <span className="w-2 h-2 rounded-full bg-[var(--color-amber)] animate-pulse" />
-              </span>
-            ) : (
-              "EXCAVATE →"
-            )}
-          </button>
+          
+          <div className="flex flex-col sm:flex-row gap-3">
+            <button
+              onClick={() => handleExcavate('fast')}
+              disabled={loading || isStreaming}
+              className="excavate-btn flex-1 bg-ink hover:bg-[var(--color-amber)] text-white font-mono uppercase text-xs px-6 py-4 transition-all disabled:opacity-50 flex flex-col items-center justify-center gap-1"
+            >
+              {loading || isStreaming ? (
+                <span className="flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-[var(--color-amber)] animate-pulse" />
+                  EXCAVATING...
+                </span>
+              ) : (
+                <>
+                  <span className="font-bold tracking-widest">RAPID SCAN</span>
+                  <span className="text-[9px] opacity-70 normal-case font-normal italic">Groq-accelerated · 3-5s</span>
+                </>
+              )}
+            </button>
+            
+            <button
+              onClick={() => handleExcavate('deep')}
+              disabled={loading || isStreaming}
+              className="excavate-btn flex-1 border border-ink-faint hover:border-[var(--color-amber)] hover:bg-[var(--color-amber)]/5 text-ink font-mono uppercase text-xs px-6 py-4 transition-all disabled:opacity-50 flex flex-col items-center justify-center gap-1 group"
+            >
+              {loading || isStreaming ? (
+                <span className="flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-[var(--color-amber)] animate-pulse" />
+                  EXCAVATING...
+                </span>
+              ) : (
+                <>
+                  <div className="flex items-center gap-2">
+                    <span className="font-bold tracking-widest group-hover:text-amber">DEEP ANALYSIS</span>
+                    <span className="bg-[var(--color-amber)] text-black text-[8px] px-1.5 py-0.5 rounded font-black">BETA</span>
+                  </div>
+                  <span className="text-[9px] opacity-70 normal-case font-normal italic">11-Agent Pipeline · 1-2 min</span>
+                </>
+              )}
+            </button>
+          </div>
         </div>
 
         <div className="flex flex-wrap gap-2 pt-2">
