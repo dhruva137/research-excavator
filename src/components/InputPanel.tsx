@@ -104,17 +104,17 @@ export default function InputPanel({ onPaperDetected, addLog, clearLogs, onError
             <button
               onClick={() => handleExcavate('fast')}
               disabled={loading || isStreaming}
-              className="excavate-btn flex-1 bg-ink hover:bg-[var(--color-amber)] text-white font-mono uppercase text-xs px-6 py-4 transition-all disabled:opacity-50 flex flex-col items-center justify-center gap-1"
+              className="flex-1 bg-[var(--color-amber)] hover:opacity-90 text-black font-mono uppercase text-xs px-6 py-4 transition-all disabled:opacity-50 flex flex-col items-center justify-center gap-1 shadow-lg shadow-[var(--color-amber)]/20"
             >
               {loading || isStreaming ? (
-                <span className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-[var(--color-amber)] animate-pulse" />
+                <span className="flex items-center gap-2 text-black/80">
+                  <span className="w-2 h-2 rounded-full bg-black animate-pulse" />
                   EXCAVATING...
                 </span>
               ) : (
                 <>
-                  <span className="font-bold tracking-widest">RAPID SCAN</span>
-                  <span className="text-[9px] opacity-70 normal-case font-normal italic">Groq-accelerated · 3-5s</span>
+                  <span className="font-black tracking-[0.2em]">RAPID SCAN</span>
+                  <span className="text-[9px] opacity-80 normal-case font-bold italic">Groq-accelerated · 3-5s</span>
                 </>
               )}
             </button>
@@ -122,7 +122,7 @@ export default function InputPanel({ onPaperDetected, addLog, clearLogs, onError
             <button
               onClick={() => handleExcavate('deep')}
               disabled={loading || isStreaming}
-              className="excavate-btn flex-1 border border-ink-faint hover:border-[var(--color-amber)] hover:bg-[var(--color-amber)]/5 text-ink font-mono uppercase text-xs px-6 py-4 transition-all disabled:opacity-50 flex flex-col items-center justify-center gap-1 group"
+              className="flex-1 border border-white/10 hover:border-[var(--color-amber)]/40 hover:bg-white/5 text-white font-mono uppercase text-xs px-6 py-4 transition-all disabled:opacity-50 flex flex-col items-center justify-center gap-1 group"
             >
               {loading || isStreaming ? (
                 <span className="flex items-center gap-2">
@@ -132,7 +132,7 @@ export default function InputPanel({ onPaperDetected, addLog, clearLogs, onError
               ) : (
                 <>
                   <div className="flex items-center gap-2">
-                    <span className="font-bold tracking-widest group-hover:text-amber">DEEP ANALYSIS</span>
+                    <span className="font-bold tracking-widest group-hover:text-[var(--color-amber)]">DEEP ANALYSIS</span>
                     <span className="bg-[var(--color-amber)] text-black text-[8px] px-1.5 py-0.5 rounded font-black">BETA</span>
                   </div>
                   <span className="text-[9px] opacity-70 normal-case font-normal italic">11-Agent Pipeline · 1-2 min</span>

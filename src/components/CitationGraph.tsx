@@ -279,7 +279,7 @@ export function CitationGraph({ paperId, onAnalyzeRequest, onBatchAnalyze, onClu
   if (error)
     return (
       <div className="graph-error">
-        <p>⚠ Could not load graph: {error}</p>
+        <p>Could not load graph: {error}</p>
       </div>
     )
 
@@ -500,7 +500,7 @@ export function CitationGraph({ paperId, onAnalyzeRequest, onBatchAnalyze, onClu
                 onAnalyzeRequest?.(selected.id, selected.title)
               }}
             >
-              ⛏ Excavate this paper
+              Excavate this paper
             </button>
           )}
 
