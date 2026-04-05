@@ -22,8 +22,27 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 120;
 
 export async function POST(req: NextRequest) {
-  const { paper, url, mode = "fast" } = await req.json();
   const encoder = new TextEncoder();
+
+  // 1. Check for API Keys early
+  if (!process.env.GROQ_API_KEY && !process.env.OPENROUTER_API_KEY) {
+    return new Response(JSON.stringify({ event: "fatal_error", error: "API keys are missing. Please configure .env.local." }), {
+      status: 500,
+      headers: { "Content-Type": "application/json" },
+    });
+  }
+
+  let body;
+  try {
+    body = await req.json();
+  } catch (e) {
+    return new Response(JSON.stringify({ event: "fatal_error", error: "Invalid JSON payload" }), {
+      status: 400,
+      headers: { "Content-Type": "application/json" },
+    });
+  }
+
+  const { paper, url, mode = "fast" } = body;
 
   const stream = new ReadableStream({
     async start(controller) {

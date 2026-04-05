@@ -3,7 +3,8 @@ import { withCache } from "@/lib/cache";
 
 export async function POST(req: NextRequest) {
   try {
-    const { repoName } = await req.json();
+    const body = await req.json().catch(() => ({}));
+    const { repoName } = body;
 
     if (!repoName) {
       return NextResponse.json({ error: "Missing repoName" }, { status: 400 });

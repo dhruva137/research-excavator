@@ -60,30 +60,41 @@ async function callGroq(messages: any[], maxTokens: number = 4000): Promise<stri
   if (!apiKey) return null;
 
   try {
-    const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: "llama-3.3-70b-versatile",
-        messages,
-        temperature: 0.2,
-        max_tokens: maxTokens,
-        response_format: { type: "json_object" },
-      }),
-      signal: AbortSignal.timeout(30000),
-    });
+    let attempts = 0;
+    while (attempts < 2) {
+      const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          model: "llama-3.3-70b-versatile",
+          messages,
+          temperature: 0.2,
+          max_tokens: maxTokens,
+          response_format: { type: "json_object" },
+        }),
+        signal: AbortSignal.timeout(30000),
+      });
 
-    if (!response.ok) {
+      if (response.ok) {
+        const data = await response.json();
+        return data.choices?.[0]?.message?.content || null;
+      }
+
+      if (response.status === 429 && attempts < 1) {
+        console.warn("[Groq] Rate limited (429), retrying in 2s...");
+        await new Promise(r => setTimeout(r, 2000));
+        attempts++;
+        continue;
+      }
+
       const errText = await response.text();
       console.warn(`[Groq] ${response.status}: ${errText.slice(0, 150)}`);
       return null;
     }
-
-    const data = await response.json();
-    return data.choices?.[0]?.message?.content || null;
+    return null;
   } catch (err: any) {
     console.warn(`[Groq] Failed: ${err.message?.slice(0, 100)}`);
     return null;

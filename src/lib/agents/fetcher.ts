@@ -19,19 +19,32 @@ export async function runFetcher(paperUrl: string, paperData?: any): Promise<Fet
 
   const paperId = resolvePaperId(paperUrl);
   if (paperId) {
-    try {
-      const res = await fetch(`https://api.semanticscholar.org/graph/v1/paper/${encodeURIComponent(paperId)}?fields=title,abstract,year,authors,citationCount,influentialCitationCount,venue,externalIds,openAccessPdf`);
-      if (res.ok) {
-        const d = await res.json();
-        return {
-          title: d.title, authors: (d.authors || []).map((a: any) => a.name),
-          year: d.year, abstract: d.abstract || "",
-          arxiv_id: d.externalIds?.ArXiv, semantic_scholar_id: d.paperId,
-          pdf_url: d.openAccessPdf?.url, venue: d.venue,
-          citation_count: d.citationCount || 0, influential_citation_count: d.influentialCitationCount || 0,
-        };
+    let attempts = 0;
+    while (attempts < 3) {
+      try {
+        const res = await fetch(`https://api.semanticscholar.org/graph/v1/paper/${encodeURIComponent(paperId)}?fields=title,abstract,year,authors,citationCount,influentialCitationCount,venue,externalIds,openAccessPdf`, {
+          signal: AbortSignal.timeout(5000)
+        });
+        if (res.ok) {
+          const d = await res.json();
+          return {
+            title: d.title, authors: (d.authors || []).map((a: any) => a.name),
+            year: d.year, abstract: d.abstract || "",
+            arxiv_id: d.externalIds?.ArXiv, semantic_scholar_id: d.paperId,
+            pdf_url: d.openAccessPdf?.url, venue: d.venue,
+            citation_count: d.citationCount || 0, influential_citation_count: d.influentialCitationCount || 0,
+          };
+        }
+        if (res.status === 429) {
+          await new Promise(r => setTimeout(r, 2000));
+        } else {
+          break; // Don't retry non-429 errors from API status
+        }
+      } catch (e) {
+        await new Promise(r => setTimeout(r, 1000));
       }
-    } catch (e) {}
+      attempts++;
+    }
   }
 
   // Fallback to model
