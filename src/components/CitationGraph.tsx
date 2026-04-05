@@ -497,7 +497,7 @@ export function CitationGraph({ paperId, onAnalyzeRequest, onBatchAnalyze, onClu
             <button
               className="analyze-node-btn mt-3"
               onClick={() => {
-                onAnalyzeRequest?.(selected.id, selected.title)
+                onAnalyzeRequest?.(`https://www.semanticscholar.org/paper/${selected.id}`, selected.title)
               }}
             >
               Excavate this paper

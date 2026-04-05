@@ -137,6 +137,17 @@ function withTimeout<T>(promise: Promise<T>, ms: number, agentName: string): Pro
 // ─── CALL MODEL ─────────────────────────────────────────────
 
 async function callModel({ model, messages, temperature = 0.3, maxTokens = 2000 }: any) {
+  const apiKey = process.env.OPENROUTER_API_KEY;
+  if (!apiKey || apiKey.trim().length === 0 || apiKey === "sk-or-v1-your-key-here") {
+    throw new Error(
+      `OPENROUTER_API_KEY is not configured. Current value: ${apiKey ? `"${apiKey.slice(0, 8)}..."` : "undefined/empty"}. ` +
+      `Set it in Vercel Dashboard → Project Settings → Environment Variables. ` +
+      `Get a free key at https://openrouter.ai/keys`
+    );
+  }
+
+  console.log(`[callModel] Using OpenRouter key: ${apiKey.slice(0, 12)}... (len=${apiKey.length}) for model: ${model}`);
+
   // Ensure the word 'json' is present in messages for Qwen/Alibaba compatibility
   const updatedMessages = messages.map((m: any) => ({ ...m }));
   const lastMsg = updatedMessages[updatedMessages.length - 1];
@@ -148,7 +159,7 @@ async function callModel({ model, messages, temperature = 0.3, maxTokens = 2000 
     return fetch("https://openrouter.ai/api/v1/chat/completions", {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,
+        Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
         "HTTP-Referer": process.env.NEXT_PUBLIC_APP_URL || "https://research-excavator.vercel.app",
         "X-Title": "Research Excavator",

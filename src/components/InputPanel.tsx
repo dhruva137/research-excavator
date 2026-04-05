@@ -142,17 +142,22 @@ export default function InputPanel({ onPaperDetected, addLog, clearLogs, onError
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-2 pt-2">
-          {EXAMPLE_PILLS.map((pill, i) => (
-            <button
-              key={pill.label}
-              onClick={() => handlePillClick(pill.id)}
-              disabled={loading}
-              className="sample-chip text-xs font-mono text-ink-muted border border-ink-faint px-3 py-1 hover:border-[var(--color-amber)] transition-colors"
-            >
-              {pill.label}
-            </button>
-          ))}
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3 pt-2 mt-2">
+          <span className="text-[10px] uppercase font-mono text-ink-muted tracking-widest opacity-70">
+            Click here for a demo:
+          </span>
+          <div className="flex flex-wrap gap-2">
+            {EXAMPLE_PILLS.map((pill, i) => (
+              <button
+                key={pill.label}
+                onClick={() => handlePillClick(pill.id)}
+                disabled={loading}
+                className="sample-chip text-[10px] uppercase tracking-wider font-mono text-ink-muted border border-ink-faint px-3 py-1 hover:border-[var(--color-amber)] hover:text-[var(--color-amber)] transition-colors"
+              >
+                {pill.label}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
     </div>

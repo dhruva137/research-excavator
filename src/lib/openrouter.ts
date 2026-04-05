@@ -64,9 +64,10 @@ export async function callOpenRouter<T>(
 
   return withCache(fullCacheKey, async () => {
     const apiKey = process.env.OPENROUTER_API_KEY;
-    if (!apiKey || apiKey === "YOUR_OPENROUTER_KEY_HERE") {
+    if (!apiKey || apiKey.trim().length === 0 || apiKey === "sk-or-v1-your-key-here" || apiKey === "YOUR_OPENROUTER_KEY_HERE") {
       throw new Error(
-        "OPENROUTER_API_KEY is not set. Get a free key at https://openrouter.ai/keys and add it to .env.local"
+        `OPENROUTER_API_KEY is not configured. Current value: ${apiKey ? `"${apiKey.slice(0, 8)}..."` : "undefined/empty"}. ` +
+        `Set it in Vercel Dashboard → Project Settings → Environment Variables.`
       );
     }
 

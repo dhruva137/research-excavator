@@ -24,9 +24,19 @@ export const maxDuration = 120;
 export async function POST(req: NextRequest) {
   const encoder = new TextEncoder();
 
-  // 1. Check for API Keys early
-  if (!process.env.GROQ_API_KEY && !process.env.OPENROUTER_API_KEY) {
-    return new Response(JSON.stringify({ event: "fatal_error", error: "API keys are missing. Please configure .env.local." }), {
+  // 1. Check for API Keys early with specific messages
+  const hasGroqKey = !!process.env.GROQ_API_KEY && process.env.GROQ_API_KEY !== "gsk_your-key-here";
+  const hasOpenRouterKey = !!process.env.OPENROUTER_API_KEY && process.env.OPENROUTER_API_KEY !== "sk-or-v1-your-key-here";
+
+  console.log(`[analyze] API Keys: GROQ=${hasGroqKey ? `present (${process.env.GROQ_API_KEY?.slice(0, 8)}...)` : "MISSING"}, OPENROUTER=${hasOpenRouterKey ? `present (${process.env.OPENROUTER_API_KEY?.slice(0, 8)}...)` : "MISSING"}`);
+
+  if (!hasGroqKey && !hasOpenRouterKey) {
+    return new Response(JSON.stringify({ 
+      event: "fatal_error", 
+      error: "Both GROQ_API_KEY and OPENROUTER_API_KEY are missing. " +
+             "Add them in Vercel → Project Settings → Environment Variables. " +
+             "Groq: https://console.groq.com/keys | OpenRouter: https://openrouter.ai/keys" 
+    }), {
       status: 500,
       headers: { "Content-Type": "application/json" },
     });

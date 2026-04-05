@@ -92,8 +92,8 @@ export default function TrendingPapers({ onAnalyze }: Props) {
               className="group p-5 border border-ink-faint/10 hover:border-[var(--color-amber)]/40 transition-all duration-300 cursor-pointer bg-[var(--color-bg2)]/50 hover:bg-[var(--color-bg2)]"
               onClick={() => {
                 const url = paper.arxivId
-                  ? `arxiv.org/abs/${paper.arxivId}`
-                  : paper.paperId;
+                  ? `https://arxiv.org/abs/${paper.arxivId}`
+                  : `https://www.semanticscholar.org/paper/${paper.paperId}`;
                 onAnalyze(url);
               }}
             >

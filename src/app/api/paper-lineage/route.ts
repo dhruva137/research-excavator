@@ -9,7 +9,7 @@ import { withCache } from "@/lib/cache";
 
 const SS_BASE = "https://api.semanticscholar.org/graph/v1/paper";
 
-async function ssGet(url: string) {
+async function ssGet(url: string, attempts = 0): Promise<any> {
   const headers: Record<string, string> = {
     "User-Agent": "ResearchExcavator/2.0",
   };
@@ -17,12 +17,27 @@ async function ssGet(url: string) {
     headers["x-api-key"] = process.env.SEMANTIC_SCHOLAR_API_KEY;
   }
 
-  const res = await fetch(url, {
-    headers,
-    signal: AbortSignal.timeout(12000),
-  });
-  if (!res.ok) throw new Error(`SS error: ${res.status}`);
-  return res.json();
+  try {
+    const res = await fetch(url, {
+      headers,
+      signal: AbortSignal.timeout(12000),
+    });
+
+    if (res.status === 429 && attempts < 3) {
+      const wait = Math.pow(2, attempts) * 1000 + Math.random() * 1000;
+      await new Promise((r) => setTimeout(r, wait));
+      return ssGet(url, attempts + 1);
+    }
+
+    if (!res.ok) throw new Error(`SS error: ${res.status}`);
+    return res.json();
+  } catch (e: any) {
+    if (attempts < 2) {
+      await new Promise((r) => setTimeout(r, 1000));
+      return ssGet(url, attempts + 1);
+    }
+    throw e;
+  }
 }
 
 export async function GET(req: NextRequest) {
@@ -38,15 +53,14 @@ export async function GET(req: NextRequest) {
         const fields =
           "paperId,title,year,citationCount,influentialCitationCount,fieldsOfStudy";
 
-        const [seed, refs, cits] = await Promise.all([
-          ssGet(`${SS_BASE}/${paperId}?fields=${fields}`),
-          ssGet(
-            `${SS_BASE}/${paperId}/references?fields=${fields}&limit=25`
-          ),
-          ssGet(
-            `${SS_BASE}/${paperId}/citations?fields=${fields}&limit=40`
-          ),
-        ]);
+        // Sequential calls to avoid 429 on free tier
+        const seed = await ssGet(`${SS_BASE}/${paperId}?fields=${fields}`);
+        const refs = await ssGet(
+          `${SS_BASE}/${paperId}/references?fields=${fields}&limit=25`
+        );
+        const cits = await ssGet(
+          `${SS_BASE}/${paperId}/citations?fields=${fields}&limit=40`
+        );
 
         // Build nodes and edges
         const nodes: any[] = [];

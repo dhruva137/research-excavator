@@ -13,7 +13,7 @@ export async function GET(req: NextRequest) {
 
   try {
     const papers = await withCache(`trending:${category}`, async () => {
-      const url = `https://api.semanticscholar.org/graph/v1/paper/search?query=${encodeURIComponent(category)}&fields=title,abstract,year,authors,citationCount,venue,externalIds&sort=citationCount:desc&limit=12&year=2024-2026`;
+      const url = `https://api.semanticscholar.org/graph/v1/paper/search?query=${encodeURIComponent(category)}&fields=title,abstract,year,authors,citationCount,venue,externalIds&sort=citationCount:desc&limit=12&year=2023-2026`;
 
       const res = await fetch(url, {
         headers: { "Content-Type": "application/json" },

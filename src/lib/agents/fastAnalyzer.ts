@@ -57,7 +57,12 @@ export interface FastAnalysisResult {
 // Direct Groq call — bypasses OpenRouter entirely for speed
 async function callGroq(messages: any[], maxTokens: number = 4000): Promise<string | null> {
   const apiKey = process.env.GROQ_API_KEY;
-  if (!apiKey) return null;
+  if (!apiKey || apiKey.trim().length === 0 || apiKey === "gsk_your-key-here") {
+    console.warn(`[Groq] GROQ_API_KEY is not configured. Value: ${apiKey ? `"${apiKey.slice(0, 8)}..."` : "undefined/empty"}`);
+    return null;
+  }
+
+  console.log(`[Groq] Using key: ${apiKey.slice(0, 12)}... (len=${apiKey.length})`);
 
   try {
     let attempts = 0;
@@ -80,23 +85,30 @@ async function callGroq(messages: any[], maxTokens: number = 4000): Promise<stri
 
       if (response.ok) {
         const data = await response.json();
+        console.log(`[Groq] Success! Model: ${data.model}, Usage: ${JSON.stringify(data.usage || {})}`);
         return data.choices?.[0]?.message?.content || null;
       }
 
+      const errText = await response.text();
+      console.warn(`[Groq] HTTP ${response.status}: ${errText.slice(0, 300)}`);
+
       if (response.status === 429 && attempts < 1) {
-        console.warn("[Groq] Rate limited (429), retrying in 2s...");
-        await new Promise(r => setTimeout(r, 2000));
+        console.warn("[Groq] Rate limited (429), retrying in 3s...");
+        await new Promise(r => setTimeout(r, 3000));
         attempts++;
         continue;
       }
 
-      const errText = await response.text();
-      console.warn(`[Groq] ${response.status}: ${errText.slice(0, 150)}`);
+      // For 401/403, log clear message about key issues
+      if (response.status === 401 || response.status === 403) {
+        console.error(`[Groq] Authentication failed (${response.status}). Key may be invalid or expired.`);
+      }
+
       return null;
     }
     return null;
   } catch (err: any) {
-    console.warn(`[Groq] Failed: ${err.message?.slice(0, 100)}`);
+    console.warn(`[Groq] Error: ${err.message?.slice(0, 200)}`);
     return null;
   }
 }

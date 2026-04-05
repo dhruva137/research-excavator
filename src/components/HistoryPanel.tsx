@@ -31,7 +31,13 @@ export default function HistoryPanel({ history, onAnalyze, onClear }: Props) {
         {history.slice(0, 8).map((entry) => (
           <button
             key={entry.id}
-            onClick={() => onAnalyze(entry.id)}
+            onClick={() => {
+              if (/^[0-9a-fA-F]{40}$/.test(entry.id)) {
+                onAnalyze(`https://www.semanticscholar.org/paper/${entry.id}`);
+              } else {
+                onAnalyze(entry.id);
+              }
+            }}
             className="flex-shrink-0 text-left p-3 border border-ink-faint/10 hover:border-[var(--color-amber)]/40 transition-all duration-200 bg-[var(--color-bg2)]/30 hover:bg-[var(--color-bg2)] max-w-[240px] group"
           >
             <p className="text-[11px] text-ink leading-snug line-clamp-2 mb-1 group-hover:text-[var(--color-amber)] transition-colors">

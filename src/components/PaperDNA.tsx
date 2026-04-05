@@ -75,11 +75,11 @@ export default function PaperDNA({ paperId }: PaperDNAProps) {
       .domain([0, maxCitations])
       .range([3, 22]);
 
-    // Color by type
+    // Color by type - much brighter contrast
     const colorMap = {
-      seed: "var(--color-amber, #d4a017)",
-      ancestor: "rgba(100, 120, 160, 0.7)",
-      descendant: "rgba(80, 180, 130, 0.7)",
+      seed: "var(--color-amber, #f5b041)",
+      ancestor: "#5dade2",     // bright blue
+      descendant: "#58d68d",   // bright green
     };
 
     // Force simulation — position by year, spread vertically
@@ -165,7 +165,7 @@ export default function PaperDNA({ paperId }: PaperDNAProps) {
       .transition()
       .duration(600)
       .delay((_d, i) => i * 15)
-      .attr("opacity", (d) => d.type === "seed" ? 1 : 0.75);
+      .attr("opacity", 1); // 100% opacity for everything
 
     // Hover interactivity
     nodeG
@@ -174,8 +174,7 @@ export default function PaperDNA({ paperId }: PaperDNAProps) {
         d3.select(this)
           .transition()
           .duration(150)
-          .attr("opacity", 1)
-          .attr("stroke", "var(--color-amber, #d4a017)")
+          .attr("stroke", "var(--color-amber, #f5b041)")
           .attr("stroke-width", 2);
         setHoveredNode(d);
       })
@@ -183,8 +182,7 @@ export default function PaperDNA({ paperId }: PaperDNAProps) {
         d3.select(this)
           .transition()
           .duration(150)
-          .attr("opacity", d.type === "seed" ? 1 : 0.75)
-          .attr("stroke", d.type === "seed" ? "var(--color-amber, #d4a017)" : "transparent")
+          .attr("stroke", d.type === "seed" ? "var(--color-amber, #f5b041)" : "transparent")
           .attr("stroke-width", d.type === "seed" ? 3 : 0);
         setHoveredNode(null);
       });
@@ -231,7 +229,7 @@ export default function PaperDNA({ paperId }: PaperDNAProps) {
         </div>
         <div className="flex gap-3 text-[8px] font-mono text-ink-muted">
           <span className="flex items-center gap-1">
-            <span className="w-2 h-2 rounded-full" style={{ background: "rgba(100, 120, 160, 0.7)" }} />
+            <span className="w-2 h-2 rounded-full" style={{ background: "#5dade2" }} />
             Ancestor
           </span>
           <span className="flex items-center gap-1">
@@ -239,7 +237,7 @@ export default function PaperDNA({ paperId }: PaperDNAProps) {
             Seed
           </span>
           <span className="flex items-center gap-1">
-            <span className="w-2 h-2 rounded-full" style={{ background: "rgba(80, 180, 130, 0.7)" }} />
+            <span className="w-2 h-2 rounded-full" style={{ background: "#58d68d" }} />
             Descendant
           </span>
         </div>
