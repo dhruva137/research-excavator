@@ -74,9 +74,7 @@ cd research-excavator
 # Install dependencies
 npm install
 
-# Copy environment template
-cp .env.example .env.local
-# Edit .env.local with your API keys
+# Create a file called .env.local with the keys listed below
 
 # Start development server
 npm run dev
